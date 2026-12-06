@@ -111,38 +111,42 @@ def find_repetitions(kept_words: list[dict]) -> list[dict]:
 
 
 def find_residual_silences(raw: dict, keeps: list[dict], max_silence: float) -> list[dict]:
-    """Encontra silêncios reais (FFmpeg silencedetect) ou vãos entre palavras >= max_silence dentro dos trechos mantidos."""
+    """Encontra vãos reais >= max_silence entre palavras consecutivas dentro dos trechos mantidos.
+    Nunca corta no meio de uma palavra detectada pelo Whisper."""
     issues = []
-    # 1) Silêncios físicos detectados pelo FFmpeg
-    for sil in raw.get("silences", []):
-        ss, se = float(sil["start"]), float(sil["end"])
-        for k in keeps:
-            ks, ke = float(k["start"]), float(k["end"])
-            ov_s, ov_e = max(ss, ks), min(se, ke)
-            if ov_e - ov_s >= max_silence:
-                issues.append({
-                    "start": round(ov_s, 3),
-                    "end": round(ov_e, 3),
-                    "duration": round(ov_e - ov_s, 3),
-                    "source": "ffmpeg_silence",
-                })
-
-    # 2) Vãos grandes entre palavras consecutivas dentro do mesmo trecho keep
     all_words = [w for seg in raw.get("segments", []) for w in seg.get("words", [])]
+
+    # 1) Vãos entre palavras consecutivas dentro do mesmo trecho keep (100% seguro: nunca corta palavra)
     for k in keeps:
         ks, ke = float(k["start"]), float(k["end"])
         kw = [w for w in all_words if ks <= (w["start"] + w["end"]) / 2.0 <= ke]
         for a, b in zip(kw, kw[1:]):
             gap = b["start"] - a["end"]
             if gap >= max_silence:
-                # Evita duplicar se já coberto por ffmpeg_silence
-                already = any(abs(x["start"] - a["end"]) < 0.25 for x in issues)
+                issues.append({
+                    "start": round(a["end"], 3),
+                    "end": round(b["start"], 3),
+                    "duration": round(gap, 3),
+                    "source": "word_gap",
+                })
+
+    # 2) Silêncios físicos do FFmpeg apenas quando NÃO sobrepõem nenhuma palavra transcrita
+    for sil in raw.get("silences", []):
+        ss, se = float(sil["start"]), float(sil["end"])
+        overlaps_word = any(w["start"] < se and w["end"] > ss for w in all_words)
+        if overlaps_word:
+            continue
+        for k in keeps:
+            ks, ke = float(k["start"]), float(k["end"])
+            ov_s, ov_e = max(ss, ks), min(se, ke)
+            if ov_e - ov_s >= max_silence:
+                already = any(abs(x["start"] - ov_s) < 0.25 for x in issues)
                 if not already:
                     issues.append({
-                        "start": round(a["end"], 3),
-                        "end": round(b["start"], 3),
-                        "duration": round(gap, 3),
-                        "source": "word_gap",
+                        "start": round(ov_s, 3),
+                        "end": round(ov_e, 3),
+                        "duration": round(ov_e - ov_s, 3),
+                        "source": "ffmpeg_silence",
                     })
 
     issues.sort(key=lambda x: x["start"])
