@@ -8,7 +8,7 @@ for arg in "$@"; do
   fi
 done
 
-echo "=== Antigravity Video Editor — Setup Mac/Linux (100% Local e Grátis) ==="
+echo "=== Antigravity Video Editor v2 — Setup Mac/Linux (100% Local e Grátis) ==="
 
 check_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -24,7 +24,6 @@ check_cmd ffprobe
 check_cmd node
 check_cmd npx
 
-# Cria ambiente Python local (.venv) com faster-whisper
 if command -v uv >/dev/null 2>&1; then
   echo "📦 Configurando .venv com uv (Python 3.12 + faster-whisper)..."
   uv venv --python 3.12 .venv
@@ -47,6 +46,8 @@ if [[ "$WITH_EXTRA_SKILLS" == "true" ]]; then
   npx --yes skills add AustinZ21/cinematic-skills -y || true
   npx --yes skills add JuneYaooo/rea-video -y || true
   npx --yes skills add CloudAI-X/threejs-skills -y || true
+  npx --yes skills add matt-j-penny/storyboard -y || true
+  npx --yes skills add matt-j-penny/rough-cut -y || true
 else
   echo ""
   echo "✨ Opcional — para instalar também as skills complementares:"
@@ -54,4 +55,4 @@ else
 fi
 
 echo ""
-echo "✅ Tudo pronto! Coloque um vídeo bruto em projects/<nome>/raw/ e peça ao agente para editar."
+echo "✅ Tudo pronto! Coloque seus brutos em projects/<nome>/raw/ e peça ao agente para editar."

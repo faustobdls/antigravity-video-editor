@@ -1,11 +1,12 @@
-# Antigravity Video Editor — Método 100% Local e Grátis
+# Antigravity Video Editor (v2) — Método 100% Local e Grátis
 
-Um fluxo completo de edição de vídeos conduzido por IA (**100% local, sem APIs pagas, sem mensalidade e compatível com Mac, Windows e Linux**), pensado para aulas, vídeos longos de YouTube (`16:9`) e cortes verticais (`9:16`).
+Um fluxo completo de edição de vídeos conduzido por IA (**100% local, sem APIs pagas, sem mensalidade e compatível com Mac, Windows e Linux**), pensado para aulas, vídeos longos de YouTube (`16:9`) e cortes verticais (`9:16`) com **linguagem real de vídeo (zero AI slop)**.
 
-Combina três ferramentas gratuitas:
-- **FFmpeg:** cortes limpos de silêncios/erros, normalização de voz (`-14 LUFS`) e recorte `9:16`.
-- **faster-whisper (local):** transcrição palavra-por-palavra em PT-BR para remover erros de fala e gerar legendas sincronizadas.
-- **HyperFrames:** zooms/punch-ins, lower-thirds, motion graphics, legendas animadas, trilha/SFX com *ducking* automático e **preview visual em timeline** pronto para uso.
+Combina ferramentas gratuitas e open-source:
+- **FFmpeg:** cortes limpos sincronizados (tela + câmera), normalização de voz (`-14 LUFS`) e recorte `9:16`.
+- **faster-whisper (local):** transcrição palavra-por-palavra em PT-BR para remover erros de fala, *false starts* e gerar legendas sincronizadas.
+- **[HyperFrames](https://github.com/heygen-com/hyperframes):** câmera dinâmica (tela cheia ↔ bolha circular aberta ↔ layout de respiro), zooms reais medidos quadro a quadro, capítulos curtos em corte seco, tipografia cinética limpa, mixagem com *ducking* automático e **preview visual em timeline**.
+- **[OpenScreen](https://github.com/getopenscreen/openscreen) (Recomendado para gravar):** gravador de tela gratuito e open-source (Mac, Windows, Linux) sem marca d'água — ou OBS gravando tela e câmera em faixas separadas.
 
 ---
 
@@ -42,13 +43,13 @@ npx skills add guilhermelaz/antigravity-video-editor
 
 ---
 
-## O que o método faz
+## O que mudou na v2 (Linguagem Real de Vídeo)
 
-- [x] **Vídeos longos (`16:9`)** e **vídeos curtos verticais (`9:16`)** — inclusive extraindo cortes verticais direto de uma aula longa
-- [x] **Corte automático de silêncios, pausas e erros de fala** (frases repetidas, gaguejos, "ééé")
-- [x] **Motions e zooms ocasionais customizáveis** guiados por [brand/channel-style.md](brand/channel-style.md)
-- [x] **Música de fundo (BGM), efeitos sonoros (SFX) e mixagem automática** (*voiceover carve / ducking* para a música nunca brigar com a voz)
-- [x] **Legendas opcionais:** `.srt` sincronizado para YouTube (CC) e/ou legendas dinâmicas na tela (*burned-in*)
+- [x] **Piso Anti-AI-Slop ([brand/piso.md](brand/piso.md)):** elimina caixinhas genéricas com eyebrow/selo redundante e proíbe lower-thirds disputando espaço com a barra do player do YouTube.
+- [x] **Câmera dinâmica com tela + câmera separadas:** abertura e fechamento em **tela cheia**, transição suave para **bolha circular aberta** (mostrando cabeça + ombros, sem zoom excessivo no rosto) e **layout de respiro** (tela em moldura à esquerda + bolinha maior à direita nas falas longas).
+- [x] **Zooms reais medidos em grade 10×10:** ações na tela (clicar em botões, abrir menus) viram zooms suaves (`expo.out`) enquadrando gatilho + resultado, conferidos visualmente em `contact-sheet.jpg` antes do render final.
+- [x] **Capítulos curtos (`2.1s`, corte seco) e Tipografia Cinética Limpa** (3 atmosferas neutras prontas em [brand/channel-style.md](brand/channel-style.md): `Preto Cinema`, `Estúdio Claro`, `Carvão Quente`).
+- [x] **Detector de tela parada (`scripts/check_parado.py`):** garante ritmo vivo em motions (nada estático por mais de `2s`).
 
 ---
 
@@ -78,15 +79,15 @@ cd antigravity-video-editor
 
 ## Prompts prontos para usar no chat
 
-Coloque seu vídeo bruto em `projects/aula-01/raw/aula.mp4` e mande um destes prompts para o agente:
+Coloque seus brutos em `projects/aula-01/raw/` (`screen.mp4` + `cam.mp4` ou um único `aula.mp4`) e mande um destes prompts:
 
-### 1. Editar aula / vídeo longo de YouTube (16:9)
-> Edite `projects/aula-01/raw/aula.mp4` usando a skill `video-editor-method`. Quero formato 16:9, remover silêncios e erros de fala, aplicar zooms sutis nos momentos de ênfase, colocar lower-third na abertura e gerar apenas a legenda `.srt` (sem legenda queimada na tela).
+### 1. Editar aula / vídeo longo de YouTube (`16:9` com tela + câmera separadas)
+> Edite `projects/aula-01/raw/screen.mp4` e `projects/aula-01/raw/cam.mp4` usando a skill `video-editor-method`. Remova silêncios e erros de fala mantendo tela e câmera sincronizadas, use abertura e fechamento em tela cheia, bolha circular aberta durante a aula, zooms reais nos cliques principais, capítulos curtos em corte seco e gere apenas a legenda `.srt`.
 
-### 2. Editar vídeo curto vertical (9:16 — Reels / Shorts / TikTok)
-> Edite `projects/short-01/raw/video.mp4` usando a skill `video-editor-method`. Formato 9:16 com ritmo ágil, legenda dinâmica na tela com destaque colorido e zooms leves a cada 7 segundos.
+### 2. Editar vídeo curto vertical (`9:16` — Reels / Shorts / TikTok)
+> Edite `projects/short-01/raw/video.mp4` usando a skill `video-editor-method`. Formato 9:16 com ritmo ágil, legenda dinâmica na tela e zooms leves a cada 7 segundos.
 
-### 3. Transformar 1 aula longa em 3 cortes verticais (9:16)
+### 3. Transformar 1 aula longa em 3 cortes verticais (`9:16`)
 > Analise `projects/aula-01/work/transcript_synced.json`, escolha os 3 melhores trechos de 35 a 55 segundos com gancho forte e gere 3 cortes verticais 9:16 com legenda animada na tela.
 
 ---
@@ -95,11 +96,17 @@ Coloque seu vídeo bruto em `projects/aula-01/raw/aula.mp4` e mande um destes pr
 
 | Skill | Repositório | Para que serve |
 | :--- | :--- | :--- |
-| **video-editor-method** | *(este repositório)* | Orquestra todo o pipeline local (FFmpeg + faster-whisper + HyperFrames) |
+| **video-editor-method** | *(este repositório)* | Orquestra o pipeline completo local (FFmpeg + faster-whisper + HyperFrames) |
 | **claude-video (`/watch`)** | `bradautomates/claude-video` | Dá "olhos" ao agente para inspecionar o vídeo bruto e revisar o render |
 | **cinematic-skills** | `AustinZ21/cinematic-skills` | Direção de câmera (`shot-director`) e parallax 3D em imagens (`still-to-film`) |
 | **rea-video** | `JuneYaooo/rea-video` | Engenharia reversa de vídeos de referência (`VIDEO.md`) |
 | **threejs-skills** | `CloudAI-X/threejs-skills` | Elementos e gráficos 3D em WebGL/WebGPU dentro do HyperFrames |
+| **storyboard** | `matt-j-penny/storyboard` | Planeja motions como quadros estáticos revisáveis antes de animar |
+| **rough-cut** | `matt-j-penny/rough-cut` | Técnicas especializadas de decupagem para talking-head |
+
+> **Extras opcionais (avançado):**
+> - **[OpenScreen](https://github.com/getopenscreen/openscreen):** gravador de tela gratuito e open-source para Mac/Windows/Linux.
+> - **[RobustVideoMatting](https://github.com/PeterL1n/RobustVideoMatting):** remoção de fundo de vídeo sem chroma key (requer PyTorch/GPU).
 
 ---
 
@@ -109,16 +116,18 @@ Coloque seu vídeo bruto em `projects/aula-01/raw/aula.mp4` e mande um destes pr
 ├── README.md                          # Guia + instruções de instalação automática por IA
 ├── LICENSE                            # Licença MIT
 ├── brand/
-│   └── channel-style.md               # Paleta, tipografia, ritmo de corte, zooms e áudio
+│   ├── piso.md                        # Piso de qualidade anti-AI-slop
+│   └── channel-style.md               # Atmosferas neutras, ritmo de corte, câmera e áudio
 ├── scripts/
 │   ├── setup.sh                       # Setup Mac/Linux (+ --with-extra-skills)
 │   ├── setup.ps1                      # Setup Windows PowerShell (+ -WithExtraSkills)
 │   ├── transcribe.py                  # Transcrição local word-level + silêncios
 │   ├── apply_cuts.py                  # Cortes limpos + voz -14 LUFS + .srt sincronizado
 │   ├── reframe.py                     # Recorte 16:9 → 9:16 com legendas sincronizadas
-│   └── inject_captions.py             # Injeta legendas dinâmicas no HyperFrames
+│   ├── inject_captions.py             # Injeta legendas dinâmicas no HyperFrames
+│   └── check_parado.py                # Detector de trecho estático > 2s em motions
 ├── templates/
-│   ├── youtube-16x9/index.html        # Template horizontal (1920x1080)
+│   ├── youtube-16x9/index.html        # Template v2 horizontal (tela+câmera, capítulos, zooms)
 │   └── shorts-9x16/index.html         # Template vertical (1080x1920)
 ├── skills/
 │   └── video-editor-method/           # Pacote autocontido padrão Agent Skills (npx skills add)

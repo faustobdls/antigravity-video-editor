@@ -1,4 +1,4 @@
-﻿# setup.ps1 — Instalador Windows (PowerShell) para Antigravity Video Editor
+﻿# setup.ps1 — Instalador Windows (PowerShell) para Antigravity Video Editor v2
 # Uso:
 #   .\scripts\setup.ps1
 #   .\scripts\setup.ps1 -WithExtraSkills
@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== Antigravity Video Editor — Setup Windows (100% Local e Gratis) ===" -ForegroundColor Cyan
+Write-Host "=== Antigravity Video Editor v2 — Setup Windows (100% Local e Gratis) ===" -ForegroundColor Cyan
 
 function Check-Command {
     param([string]$Name, [string]$WingetId)
@@ -61,6 +61,8 @@ if ($WithExtraSkills) {
     npx --yes skills add AustinZ21/cinematic-skills -y
     npx --yes skills add JuneYaooo/rea-video -y
     npx --yes skills add CloudAI-X/threejs-skills -y
+    npx --yes skills add matt-j-penny/storyboard -y
+    npx --yes skills add matt-j-penny/rough-cut -y
 } else {
     Write-Host ""
     Write-Host "Opcional — para instalar as skills complementares:" -ForegroundColor DarkGray
@@ -68,4 +70,4 @@ if ($WithExtraSkills) {
 }
 
 Write-Host ""
-Write-Host "Tudo pronto! Coloque um video bruto em projects\<nome>\raw\ e peca ao agente para editar." -ForegroundColor Green
+Write-Host "Tudo pronto! Coloque seus brutos em projects\<nome>\raw\ e peca ao agente para editar." -ForegroundColor Green

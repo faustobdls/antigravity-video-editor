@@ -2,36 +2,46 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>YouTube 16:9 — Antigravity Video Editor</title>
+  <title>YouTube / Aula 16:9 (v2) — Antigravity Video Editor</title>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <style>
     :root {
-      --brand-primary: #FACC15;
-      --brand-secondary: #38BDF8;
-      --brand-surface: rgba(15, 23, 42, 0.88);
-      --brand-text: #F8FAFC;
-      --brand-border: rgba(255, 255, 255, 0.14);
+      /* Atmosfera padrão: Preto Cinema (altere conforme brand/channel-style.md) */
+      --stage-bg-center: #18181b;
+      --stage-bg-edge: #09090b;
+      --stage-fg: #fafafa;
+      --stage-muted: rgba(255, 255, 255, 0.48);
+      --stage-rule: rgba(255, 255, 255, 0.32);
+      --caption-accent: #FACC15;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: system-ui, -apple-system, sans-serif; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg-edge);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
     #root {
       position: relative;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #000;
+      background: radial-gradient(circle at 38% 45%, var(--stage-bg-center) 0%, var(--stage-bg-edge) 100%);
     }
 
-    /* Palco da câmera: recebe os zooms/punch-ins via GSAP */
-    #camera-stage {
+    /* Palco da gravação principal / tela (recebe zooms reais + layout de respiro via GSAP) */
+    #screen-stage {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      transform-origin: 50% 42%;
-      z-index: 1;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: 0px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72);
     }
 
     #main-video {
@@ -41,59 +51,145 @@
       display: block;
     }
 
-    /* Camada de Overlays (títulos, lower thirds, cards) */
-    #overlays-layer {
+    /* Palco da câmera separada (opcional: remova se gravou tudo em 1 arquivo só) */
+    #cam-stage {
       position: absolute;
       inset: 0;
-      z-index: 10;
+      width: 100%;
+      height: 100%;
+      z-index: 15;
       pointer-events: none;
     }
 
-    .lower-third-wrap {
+    #cam-mask {
       position: absolute;
-      left: 8%;
-      bottom: 11%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
 
-    .lower-third-card {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      padding: 18px 28px;
-      background: var(--brand-surface);
-      border: 1px solid var(--brand-border);
-      border-left: 6px solid var(--brand-primary);
-      border-radius: 14px;
-      color: var(--brand-text);
-      backdrop-filter: blur(12px);
+    #cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Aro de vidro da bolha circular (1040px = altura aberta com cabeça + ombros, sem zoom no rosto) */
+    #cam-ring {
+      position: absolute;
+      width: 1040px;
+      height: 1040px;
+      left: 440px;
+      top: 20px;
+      border-radius: 50%;
+      border: 8px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.72),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
       opacity: 0;
     }
 
-    .lt-eyebrow {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--brand-secondary);
-      margin-bottom: 4px;
+    /* Tipografia Cinética Limpa (sem caixa, só para ideias que a tela não mostra) */
+    #kinetic-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
     }
 
-    .lt-title {
-      font-size: 32px;
+    .kinetic-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12%;
+    }
+
+    .kinetic-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.25) 75%);
+      opacity: 0;
+    }
+
+    .kinetic-phrase {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 22px;
+      text-align: center;
+      font-size: 86px;
       font-weight: 800;
-      line-height: 1.15;
-      color: var(--brand-text);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #ffffff;
+      text-shadow: 0 14px 44px rgba(0, 0, 0, 0.78);
     }
 
-    /* Camada de Legendas Opcionais (area segura 80%) */
+    .kw { display: inline-block; opacity: 0; }
+    .kw-em {
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.65);
+      text-underline-offset: 14px;
+      text-decoration-thickness: 6px;
+    }
+
+    /* Cartões de Capítulo Curtos (2.1s em corte seco, tela cheia limpa — zero conflito com o player) */
+    #chapters-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .chapter-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 35% 48%, var(--stage-bg-center) 0%, var(--stage-bg-edge) 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 12%;
+    }
+
+    .chapter-inner { max-width: 1320px; }
+    .chapter-meta { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
+    .chapter-num {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--stage-muted);
+      opacity: 0;
+    }
+    .chapter-rule {
+      width: 96px;
+      height: 2px;
+      background: var(--stage-rule);
+      transform-origin: left center;
+    }
+    .chapter-title {
+      font-size: 92px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--stage-fg);
+      opacity: 0;
+    }
+
+    /* Camada de Legendas Opcionais (área segura 80%, acima da barra do player) */
     #captions-layer {
       position: absolute;
-      left: 10%;
-      right: 10%;
-      bottom: 10%;
+      left: 12%;
+      right: 12%;
+      bottom: 13%;
       display: flex;
       justify-content: center;
-      z-index: 20;
+      z-index: 25;
       pointer-events: none;
     }
 
@@ -101,18 +197,15 @@
       display: inline-block;
       padding: 12px 24px;
       border-radius: 12px;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(9, 9, 11, 0.80);
       color: #FFFFFF;
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 700;
       line-height: 1.25;
       text-align: center;
-      max-width: 100%;
     }
 
-    .caption-pill .hl {
-      color: var(--brand-primary);
-    }
+    .caption-pill .hl { color: var(--caption-accent); }
   </style>
 </head>
 <body>
@@ -124,8 +217,8 @@
     data-fps="30"
     data-duration="10"
   >
-    <!-- Track 1: Vídeo principal já limpo (base_cut.mp4) -->
-    <div id="camera-stage" data-track-index="0" data-track-kind="video">
+    <!-- Track 0: Vídeo Principal / Tela (áudio normalizado -14 LUFS) -->
+    <div id="screen-stage" data-track-index="0" data-track-kind="video">
       <video
         id="main-video"
         class="clip"
@@ -137,24 +230,46 @@
       ></video>
     </div>
 
-    <!-- Track 2: Overlays e Lower Thirds -->
-    <div id="overlays-layer" data-track-index="1" data-track-kind="graphics">
-      <div id="intro-lower-third" class="clip lower-third-wrap" data-start="0.8" data-duration="4.5">
-        <div id="intro-lower-third-inner" class="lower-third-card">
-          <div>
-            <div class="lt-eyebrow" data-var-text="eyebrow">AULA PRÁTICA</div>
-            <div class="lt-title" data-var-text="lesson_title">Título da Aula ou Tópico</div>
+    <!-- Track 1: Câmera Separada (descomente quando houver assets/cam_cut.mp4) -->
+    <!--
+    <div id="cam-stage" data-track-index="1" data-track-kind="video">
+      <div id="cam-mask">
+        <video
+          id="cam-video"
+          class="clip"
+          src="assets/cam_cut.mp4"
+          data-start="0"
+          data-duration="10"
+          muted
+          playsinline
+        ></video>
+      </div>
+      <div id="cam-ring"></div>
+    </div>
+    -->
+
+    <!-- Track 2: Tipografia Cinética Limpa (opcional) -->
+    <div id="kinetic-layer" data-track-index="2" data-track-kind="graphics"></div>
+
+    <!-- Track 3: Cartões de Capítulo Curtos (2.1s, corte seco) -->
+    <div id="chapters-layer" data-track-index="3" data-track-kind="graphics">
+      <div id="ch-01" class="clip chapter-screen" data-start="0.5" data-duration="2.1">
+        <div class="chapter-inner">
+          <div class="chapter-meta">
+            <span id="ch-01-num" class="chapter-num">01</span>
+            <span id="ch-01-rule" class="chapter-rule"></span>
           </div>
+          <div id="ch-01-title" class="chapter-title" data-var-text="chapter_01">Título do Capítulo</div>
         </div>
       </div>
     </div>
 
-    <!-- Track 3: Legendas Opcionais (preenchido via scripts/inject_captions.py quando solicitado) -->
-    <div id="captions-layer" data-track-index="2" data-track-kind="captions">
+    <!-- Track 4: Legendas Opcionais (preenchido via scripts/inject_captions.py) -->
+    <div id="captions-layer" data-track-index="4" data-track-kind="captions">
       <!-- CAPTIONS_SLOT -->
     </div>
 
-    <!-- Track 4: Áudio de Fundo (opcional — descomente e coloque assets/bgm.mp3) -->
+    <!-- Track 5: BGM opcional (lembre do id único + ducking via hyperframes-audio) -->
     <!--
     <audio
       id="bgm-track"
@@ -163,29 +278,60 @@
       data-start="0"
       data-duration="10"
       data-volume="0.10"
-      data-track-index="3"
+      data-track-index="5"
     ></audio>
     -->
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    gsap.set("#screen-stage", { x: 0, y: 0, scale: 1, borderRadius: 0 });
 
-    // Entrada e saída do Lower Third inicial
-    tl.fromTo(
-      "#intro-lower-third-inner",
-      { x: -36, opacity: 0 },
-      { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" },
-      0.8
-    ).to(
-      "#intro-lower-third-inner",
-      { x: -24, opacity: 0, duration: 0.35, ease: "power2.in" },
-      4.9
-    );
+    // Helper: Zoom seguro na tela (nunca mostra borda fora do 1920x1080)
+    function screenZoom(tStart, tEnd, originX, originY, zoomScale) {
+      const maxX = (1920 * (zoomScale - 1)) / 2;
+      const maxY = (1080 * (zoomScale - 1)) / 2;
+      const tx = Math.max(-maxX, Math.min(maxX, (0.5 - originX) * 1920 * (zoomScale - 1)));
+      const ty = Math.max(-maxY, Math.min(maxY, (0.5 - originY) * 1080 * (zoomScale - 1)));
+      tl.to("#screen-stage", { x: tx, y: ty, scale: zoomScale, transformOrigin: "50% 50%", duration: 0.60, ease: "expo.out" }, tStart);
+      tl.to("#screen-stage", { x: 0, y: 0, scale: 1, duration: 0.55, ease: "power3.inOut" }, tEnd);
+    }
 
-    // Exemplo de Zoom/Punch-in ocasional (ajuste os tempos conforme os momentos de ênfase)
-    tl.to("#camera-stage", { scale: 1.12, duration: 0.45, ease: "power2.inOut" }, 3.0)
-      .to("#camera-stage", { scale: 1.0, duration: 0.45, ease: "power2.inOut" }, 6.5);
+    // Helper: Câmera dinâmica (use quando #cam-stage estiver ativo com cam_cut.mp4)
+    if (document.getElementById("cam-stage")) {
+      gsap.set("#cam-stage", { x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" });
+      gsap.set("#cam-mask", { clipPath: "circle(1200px at 50% 50%)" });
+      gsap.set("#cam-ring", { opacity: 0 });
+    }
+    function camToBubble(t) {
+      tl.to("#cam-mask", { clipPath: "circle(520px at 50% 50%)", duration: 0.55, ease: "expo.out" }, t);
+      tl.to("#cam-stage", { x: 745, y: 265, scale: 0.30, duration: 0.55, ease: "expo.out" }, t);
+      tl.to("#cam-ring", { opacity: 1, duration: 0.35, ease: "power2.out" }, t + 0.14);
+    }
+    function camToReading(t) {
+      tl.to("#screen-stage", { x: -275, y: 0, scale: 0.63, borderRadius: 24, transformOrigin: "50% 50%", duration: 0.60, ease: "expo.out" }, t);
+      tl.to("#cam-stage", { x: 655, y: 0, scale: 0.44, duration: 0.60, ease: "expo.out" }, t);
+    }
+    function camFromReadingToBubble(t) {
+      tl.to("#screen-stage", { x: 0, y: 0, scale: 1, borderRadius: 0, transformOrigin: "50% 50%", duration: 0.55, ease: "power3.inOut" }, t);
+      tl.to("#cam-stage", { x: 745, y: 265, scale: 0.30, duration: 0.55, ease: "power3.inOut" }, t);
+    }
+    function camToFullscreen(t) {
+      tl.to("#screen-stage", { x: 0, y: 0, scale: 1, borderRadius: 0, duration: 0.50, ease: "power3.inOut" }, t);
+      tl.to("#cam-ring", { opacity: 0, duration: 0.20, ease: "power2.in" }, t);
+      tl.to("#cam-mask", { clipPath: "circle(1200px at 50% 50%)", duration: 0.58, ease: "expo.out" }, t);
+      tl.to("#cam-stage", { x: 0, y: 0, scale: 1, duration: 0.58, ease: "expo.out" }, t);
+    }
+
+    // Helper: Cartão de capítulo curto (2.1s)
+    function animateChapter(id, startT) {
+      tl.fromTo(`#${id}-num`, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, startT + 0.05);
+      tl.fromTo(`#${id}-rule`, { scaleX: 0 }, { scaleX: 1, duration: 0.48, ease: "expo.out" }, startT + 0.10);
+      tl.fromTo(`#${id}-title`, { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.52, ease: "expo.out" }, startT + 0.14);
+      tl.to([`#${id}-num`, `#${id}-title`], { y: -18, opacity: 0, duration: 0.24, ease: "power4.in" }, startT + 1.82);
+    }
+
+    animateChapter("ch-01", 0.5);
 
     window.__timelines["youtube-main"] = tl;
   </script>
