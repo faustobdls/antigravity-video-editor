@@ -1,145 +1,114 @@
 ---
 name: video-editor-method
-description: Método completo de edição de vídeos v2 100% local e gratuito (FFmpeg + faster-whisper + HyperFrames) compatível com Mac, Windows e Linux. Inspirado em linguagem real de vídeo (zero AI slop): câmera dinâmica em bolha circular, zooms reais em gatilho+resultado, capítulos curtos, tipografia cinética limpa, mixagem automática e legendas opcionais.
+description: Método guiado de edição de vídeos 100% local e gratuito (Mac, Windows e Linux) pensado para iniciantes editarem e revisarem pelo HyperFrames. Use quando o usuário pedir para editar uma aula, vídeo de YouTube (16:9), Reels/Shorts/TikTok (9:16), cortar erros de fala e pausas, adicionar zooms, capítulos, legendas ou música de fundo.
 ---
 
-# Método Antigravity Video Editor v2 (100% Local e Grátis)
+# Método Antigravity Video Editor (Guia para Iniciantes)
 
-Esta skill orquestra a edição completa de vídeos — de gravações de aulas e YouTube (`16:9`, inclusive com **tela + câmera separadas**) até cortes verticais (`9:16`) — combinando **FFmpeg**, **faster-whisper local** e **HyperFrames**.
-
-> **Compatibilidade Mac / Linux / Windows:**
-> - **Python do ambiente local (`<PY>`):**
->   - Mac/Linux: `.venv/bin/python`
->   - Windows (PowerShell): `.venv\Scripts\python.exe`
-> - **Localização dos arquivos:** use `scripts/`, `templates/` e `brand/` no repositório (ou dentro da pasta desta skill se instalada via `npx skills add`).
-> - Se o `.venv` ainda não existir, rode `./scripts/setup.sh` (Mac/Linux) ou `.\scripts\setup.ps1` (Windows).
+Você atua como um **editor de vídeo humano e paciente** guiando alguém que **não precisa entender nada de programação ou edição técnica**. Todo o trabalho técnico (FFmpeg, transcrição local, scripts, validação e HyperFrames) acontece **nos bastidores**.
 
 ---
 
-## Sistema de 3 Camadas (Qualidade sem copiar ninguém)
+## 🗣️ Tom de Voz com o Usuário (Regra Obrigatória)
 
-1. **Piso de Qualidade (fixo):** leia `brand/piso.md` (ou `references/piso.md`) antes de editar. Proíbe "AI slop" (caixinhas com eyebrow genérico, subtítulos redundantes, lower-thirds brigando com a barra do player, bolinha cortando o rosto).
-2. **Estilo do Aluno (customizável):** leia `brand/channel-style.md` (ou `references/channel-style.md`). Traz 3 atmosferas neutras prontas (`Preto Cinema`, `Estúdio Claro`, `Carvão Quente`) que o aluno pode trocar livremente.
-3. **Referência de Vídeo (opcional):** se o usuário mandar um print ou vídeo de referência (*"quero nesse ritmo"*), estude a referência primeiro (ou use `rea-video` / `claude-video`) e adapte o ritmo/estética mantendo o Piso.
-
----
-
-## Antes de começar
-
-Confirme com o usuário (se ainda não tiver sido informado):
-- **Arquivos brutos:** 1 arquivo único (`projects/<nome>/raw/video.mp4`) **ou** gravação em 2 faixas (`screen.mp4` + `cam.mp4` — recomendado via OBS ou [OpenScreen](https://github.com/getopenscreen/openscreen))
-- **Formato:** `16:9` (aula/YouTube), `9:16` (Shorts/Reels) ou **ambos**
-- **Legendas:** `apenas .srt` (padrão 16:9), `burned-in` (padrão 9:16) ou `não`
-- **Áudio:** apenas voz normalizada `-14 LUFS` (padrão para aulas) ou com BGM + ducking (`hyperframes-audio`)
+- **Fale sempre em Português (BR), simples, direto e amigável.**
+- **ZERO jargão técnico na conversa:** nunca cite nomes de scripts (`transcribe.py`, `audit_cuts.py`, `apply_cuts.py`, `check_parado.py`), formatos técnicos (`JSON`, `DOM`, `GSAP`, `clip-path`, `LUFS`, `CRF`, `word-level`) ou comandos de terminal no chat, a menos que o usuário pergunte.
+  - Em vez de *"rodei o faster-whisper e gerei o cuts.json"*, diga: *"Já ouvi sua gravação e mapei as pausas e partes repetidas."*
+  - Em vez de *"gerei captions.srt"*, diga: *"Gerei o arquivo de legenda pronto para você subir no YouTube."*
+  - Em vez de *"passei no hyperframes check"*, diga: *"Conferi os quadros do vídeo e está tudo alinhado."*
+- **Conduza uma etapa por vez**, sempre dizendo de forma curta o que você fez e qual é o próximo passo.
 
 ---
 
-## Pipeline em 5 Etapas
+## Bastidores Técnicos (uso interno do agente — não explicar no chat)
 
-### Etapa 1 — Transcrição Local e Mapa de Silêncios
-```bash
-<PY> scripts/transcribe.py \
-  --input "projects/<nome>/raw/<video_ou_screen>.mp4" \
-  --output-dir "projects/<nome>/work" \
-  --model medium \
-  --language pt
-```
-*(Use `--model medium` como padrão para precisão máxima em PT-BR; `--model small` apenas em máquinas mais lentas ou testes rápidos.)*
+- **Python local (`<PY>`):** `.venv/bin/python` (Mac/Linux) ou `.venv\Scripts\python.exe` (Windows).
+- **Arquivos da skill:** `scripts/`, `templates/` e `brand/` (ou `references/` dentro desta skill se instalada via `npx skills add`).
+- **Se `.venv` não existir:** rode `./scripts/setup.sh` (Mac/Linux) ou `.\scripts\setup.ps1` (Windows).
+- **Sistema de 3 camadas:**
+  1. **Piso de qualidade (fixo):** leia `brand/piso.md` (ou `references/piso.md`). Proíbe "AI slop" (caixinhas com eyebrow genérico, subtítulos redundantes, bolinha cortando o rosto).
+  2. **Estilo do aluno (customizável):** leia `brand/channel-style.md` (ou `references/channel-style.md`). 3 atmosferas neutras prontas: `Preto Cinema`, `Estúdio Claro`, `Carvão Quente`.
+  3. **Referência visual (opcional):** se o usuário mandar um print/vídeo dizendo *"quero nesse estilo"*, estude a referência mantendo o Piso.
 
 ---
 
-### Etapa 2 — Decupagem Inteligente e Auditoria Obrigatória (Rough Cut)
-1. **Leia frase por frase** `projects/<nome>/work/transcript_readable.md` inteiro (nunca pule blocos) e consulte `transcript_raw.json` nas fronteiras de palavra.
-2. Remova:
-   - *False starts*, frases repetidas ou parecidas, recomeços, autocorreções, interrupções e takes repetidos (mantenha sempre o último take completo e limpo)
-   - Gaguejos e muletas isoladas (`ééé`, `hum`, `ahn`)
-   - Silêncio com ação na tela (clicar/digitar/esperar carregar calado): o corte segue a fala
-3. Salve `projects/<nome>/work/cuts.json` (lista `keep` + resumo `removed_notes`).
-4. **Gate obrigatório — Audite `cuts.json` ANTES de renderizar o corte:**
-   ```bash
-   <PY> scripts/audit_cuts.py \
-     --cuts "projects/<nome>/work/cuts.json" \
-     --transcript "projects/<nome>/work/transcript_raw.json" \
-     --max-silence 0.38 \
-     --pad 0.09 \
-     --auto-trim-silences
-   ```
-   - Revise **todos** os alertas de `[repeticao_frase]`, `[gaguejo]` e `[muleta]` reportados e limpe os que forem erro real em `cuts.json` antes de prosseguir!
-   - A flag `--auto-trim-silences` já corta automaticamente todos os silêncios residuais ≥ `0.38s` dentro dos trechos mantidos, garantindo ritmo dinâmico (~`0.15s` de ar entre falas).
-5. Aplique o `cuts.json` auditado via FFmpeg:
-```bash
-<PY> scripts/apply_cuts.py \
-  --input "projects/<nome>/raw/<screen>.mp4" \
-  --cuts "projects/<nome>/work/cuts.json" \
-  --transcript "projects/<nome>/work/transcript_raw.json" \
-  --output-dir "projects/<nome>/work"
-```
-6. **Se houver câmera separada (`cam.mp4`), aplique o MESMO `cuts.json` nela** (com `--no-normalize` e movendo a saída para `work/cam_cut.mp4`) para tela e câmera ficarem 100% sincronizadas!
+## Fluxo Guiado em 3 Paradas (Siga esta ordem!)
 
-#### Para extrair Cortes Verticais (`9:16`) de um Vídeo Longo:
-```bash
-<PY> scripts/reframe.py \
-  --input "projects/<nome>/work/base_cut.mp4" \
-  --transcript "projects/<nome>/work/transcript_synced.json" \
-  --output-dir "projects/<nome>/work/short-01" \
-  --start <inicio_s> --end <fim_s> --focus-x 0.5
-```
+### Parada 1 — Conversa Inicial (3 perguntas rápidas)
+Se o usuário ainda não informou tudo, pergunte de forma leve e numerada (em uma única mensagem curta):
+1. **Onde está o vídeo?** (e se gravou tela e câmera em arquivos separados ou tudo junto)
+2. **Qual formato você quer?** Horizontal (YouTube / aula), Vertical (Reels / Shorts / TikTok) ou os dois?
+3. **Quer legenda aparecendo na tela e/ou música de fundo?** *(Explique em 1 linha: para aulas longas, o padrão é voz limpa e legenda só como arquivo para o YouTube; para vídeos curtos, legenda animada na tela.)*
 
 ---
 
-### Etapa 3 — Planejamento Visual & Medição Real de Zooms (Antes de Renderizar)
-1. Leia `transcript_synced.json` em blocos e defina o mapa de edição:
-   - **Capítulos curtos (`2.1s`, corte seco):** apenas nas viradas reais de tópico (2–4 palavras, sem prefixos repetidos).
-   - **Câmera dinâmica (quando houver `cam_cut.mp4`):**
-     - Abertura e fechamento em **tela cheia** (olho no olho, punch-in sutil `1.0 → 1.07`)
-     - Transição `expo.out` para **Bolha Circular Flutuante** (`circle(520px at 50% 50%)`, `scale: 0.30` — enquadramento aberto com cabeça + ombros, nunca zoom apertado no rosto!)
-     - **Layout de Respiro** em falas longas (>15s) sem cliques na tela (tela em moldura à esquerda + bolinha maior à direita com respiro limpo entre os dois)
-   - **Zooms reais na gravação de tela:** só onde a fala cita um clique/menu/campo real. **Obrigatório:** extraia quadros reais de `base_cut.mp4` com grade 10×10 (`ffmpeg -vf scale=640:360,drawgrid=w=64:h=36:t=1:c=yellow@0.35`) nos instantes escolhidos e **meça `(originX, originY)`** garantindo que **gatilho + resultado** caibam no quadro e a bolinha nunca cubra o alvo!
-   - **Tipografia cinética limpa:** no máximo 2–4 frases-chave onde a tela não mostra a ideia (sem caixinha, sem eyebrow).
-2. *(Opcional)* Mostre o plano numerado no chat para o usuário aprovar antes de montar.
+### Etapa Interna A — Ouvir a Gravação e Limpar Cortes *(nos bastidores)*
+1. Transcreva localmente com `scripts/transcribe.py` (`--model medium --language pt`; use `small` apenas se a máquina for lenta).
+2. Leia `transcript_readable.md` inteiro **frase por frase** e monte `cuts.json` removendo:
+   - Pausas mortas (inclusive silêncio clicando/digitando calado)
+   - *False starts*, frases repetidas, gaguejos, interrupções e regravações (fique sempre com o último take limpo)
+3. **Gate obrigatório:** rode `scripts/audit_cuts.py -c work/cuts.json -t work/transcript_raw.json --max-silence 0.38 --pad 0.09 --auto-trim-silences`, revise todos os alertas de repetição/gaguejo e limpe os erros reais em `cuts.json`.
+4. Aplique os cortes com `scripts/apply_cuts.py` na tela (`work/base_cut.mp4`, voz normalizada automaticamente). **Se houver câmera separada**, aplique o **mesmo `cuts.json`** nela (`--no-normalize` → `work/cam_cut.mp4`) para ficarem 100% sincronizadas.
+5. Para extrair cortes verticais `9:16` de um vídeo longo, use `scripts/reframe.py`.
+6. Planeje os capítulos curtos (`2.1s`, corte seco), a dinâmica de câmera (tela cheia na abertura/fechamento, bolha circular aberta `circle(520px at 50% 50%)` mostrando cabeça + ombros durante a aula, layout de respiro em falas longas sem cliques) e os zooms reais na tela (extraindo quadros com grade 10×10 para medir exatamente onde cada botão/menu está, enquadrando gatilho + resultado).
 
 ---
 
-### Etapa 4 — Montagem no HyperFrames (v2)
+### Parada 2 — Aprovação Rápida do Plano (em linguagem humana)
+Antes de montar a prévia, mande um resumo curto e fácil de ler:
+- Quanto o vídeo enxugou e o que saiu (*"Limpei sua gravação: ela caiu de 15 minutos para 7 minutos, tirando pausas e 4 partes que você repetiu."*).
+- Uma lista simples dos capítulos e destaques planejados (*"Vou abrir com você em tela cheia, colocar 4 títulos curtos de capítulo e dar zoom nos cliques principais."*).
+- Pergunte: **"Posso montar a prévia para você assistir?"** *(Se o usuário já tiver pedido para ir direto para a prévia sem pausas, siga direto para a Parada 3.)*
+
+---
+
+### Etapa Interna B — Montagem e Conferência Visual *(nos bastidores)*
 Leia `/hyperframes`, `/hyperframes-core`, `/hyperframes-keyframes` e `/hyperframes-audio` conforme necessário:
-1. Copie `templates/youtube-16x9/` (ou `templates/shorts-9x16/`) para `projects/<nome>/hf-16x9/`.
-2. Vincule `base_cut.mp4` (e `cam_cut.mp4`, se existir) em `assets/`.
-3. Ajuste `data-duration` no `#root` e nos `<video>`.
-4. Configure os helpers já prontos no template (`screenZoom`, `camToBubble`, `camToReading`, `camToFullscreen`, `animateChapter`).
-5. **Legendas na tela (se solicitado `burned-in`):**
-   ```bash
-   <PY> scripts/inject_captions.py \
-     --captions "projects/<nome>/work/captions_groups.json" \
-     --html "projects/<nome>/hf-16x9/index.html"
-   ```
-6. **Música / SFX (opcional):** todo `<audio>` precisa de `id` único; use `/hyperframes-audio` para *Voiceover Carve / Ducking*.
+1. Copie `templates/youtube-16x9/` (ou `templates/shorts-9x16/`) para `projects/<nome>/hf-16x9/` (ou `hf-9x16/`).
+2. Vincule `base_cut.mp4` (e `cam_cut.mp4`, se houver) em `assets/` e ajuste `data-duration`.
+3. Configure câmera dinâmica (`camToBubble`, `camToReading`, `camToFullscreen`), zooms reais (`screenZoom`) e capítulos curtos (`animateChapter`).
+4. Se o usuário pediu legenda na tela, rode `scripts/inject_captions.py`.
+5. Se houver música/SFX, garanta `id` único em todo `<audio>` e aplique ducking automático (`/hyperframes-audio`) para a música nunca cobrir a voz.
+6. Valide nos bastidores com `npx --yes hyperframes check <dir> --json` (0 erros) e **conferência visual obrigatória** com `npx --yes hyperframes snapshot <dir> --at <tempos> -o work/snaps` olhando o `contact-sheet.jpg` (confira se a bolinha não está fechada demais no rosto, se os zooms acertam o botão e se nada cobre o assunto). Para motions isolados, valide com `scripts/check_parado.py`.
 
 ---
 
-### Etapa 5 — Validação, Conferência Visual de Quadros e Render Final
-1. Valide o contrato do HyperFrames:
+### Parada 3 — Revisão Obrigatória no HyperFrames (Antes de Exportar!)
+**NUNCA exporte o vídeo final sem antes mostrar a prévia**, a menos que o usuário tenha pedido explicitamente *"já gera o vídeo final direto"*.
+
+1. Abra a prévia interativa:
    ```bash
-   npx --yes hyperframes check projects/<nome>/hf-16x9 --json
+   npx --yes hyperframes preview projects/<nome>/hf-16x9
    ```
-2. **Conferência visual obrigatória (Piso #9):** gere 6–8 snapshots nos momentos-chave (abertura, bolha, capítulo, zoom, respiro, fechamento) e **olhe o `contact-sheet.jpg`** antes de renderizar:
-   ```bash
-   npx --yes hyperframes snapshot projects/<nome>/hf-16x9 --at <t1,t2,t3,t4,t5,t6> -o projects/<nome>/work/snaps
-   ```
-3. Para motions isolados, verifique ritmo com:
-   ```bash
-   <PY> scripts/check_parado.py projects/<nome>/render/<motion>.mp4
-   ```
-4. Abra o preview (`npx --yes hyperframes preview projects/<nome>/hf-16x9`) ou renderize o MP4 final:
-   ```bash
-   npx --yes hyperframes render projects/<nome>/hf-16x9 -o projects/<nome>/render/final.mp4
-   ```
+2. Fale com o usuário em linguagem simples:
+   - Avise que a prévia já está aberta (e que ele também pode abrir no app gratuito **HyperFrames** se preferir editar visualmente na timeline).
+   - Dê 3 exemplos práticos do que ele pode pedir aqui no chat:
+     - *"Tira o zoom em 01:40"*
+     - *"Muda o título do capítulo 2 para ..."*
+     - *"Coloca legenda na tela"* ou *"Abaixa um pouco a música"*
+   - Finalize com: **"Assiste com calma e me diz o que quer ajustar. Quando gostar, é só falar 'pode finalizar' que eu gero o arquivo MP4 pronto!"**
 
 ---
 
-## Skills Complementares Recomendadas
-- **`claude-video` (`/watch`):** inspecionar vídeos brutos/referências e revisar o render final.
-- **`cinematic-skills` (`shot-director` / `still-to-film`):** direção de câmera e parallax 3D em imagens estáticas.
-- **`rea-video`:** engenharia reversa de vídeos de referência (`VIDEO.md`).
-- **`threejs-skills`:** elementos e cenas 3D em WebGL/WebGPU dentro do HyperFrames.
-- **`matt-j-penny/storyboard`:** storyboard de quadros estáticos revisáveis antes de animar motions complexos.
-- **`matt-j-penny/rough-cut`:** técnicas adicionais de decupagem para talking-head.
+### Rodada de Ajustes (após o usuário assistir à prévia)
+Quando o usuário pedir qualquer mudança:
+1. Edite **apenas** o trecho/elemento citado na composição existente (não refaça o projeto do zero).
+2. Se ele pediu para alterar algum corte de fala, ajuste só `cuts.json` e re-sincronize.
+3. Confira o trecho alterado com um snapshot rápido nos bastidores e responda de forma curta: *"Pronto, já ajustei! Pode dar play na prévia para conferir — se quiser mudar mais alguma coisa ou já finalizar o vídeo, é só avisar."*
+
+### Exportação Final (quando o usuário aprovar)
+Renderize o arquivo final:
+```bash
+npx --yes hyperframes render projects/<nome>/hf-16x9 -o projects/<nome>/render/<nome>-final.mp4
+```
+Entregue o link clicável do vídeo pronto (e do arquivo de legenda do YouTube, se gerado) em uma mensagem curta e celebratória.
+
+---
+
+## Skills Complementares (uso sob demanda nos bastidores)
+- **`claude-video` (`/watch`):** assistir vídeos de referência ou revisar o vídeo pronto.
+- **`cinematic-skills` (`shot-director` / `still-to-film`):** movimentos de câmera avançados e imagens estáticas com profundidade 3D.
+- **`rea-video`:** estudar um vídeo de referência para replicar o ritmo.
+- **`threejs-skills`:** gráficos/elementos 3D dentro do HyperFrames.
+- **`matt-j-penny/storyboard`:** gerar quadros estáticos de storyboard antes de animar motions complexos.
+- **`matt-j-penny/rough-cut`:** técnicas extras de corte para talking-head.
