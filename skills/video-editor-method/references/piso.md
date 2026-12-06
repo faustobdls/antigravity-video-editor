@@ -14,3 +14,4 @@ Regras técnicas e editoriais fixas que toda edição deve respeitar — indepen
 7. **Produto real intacto:** quando o vídeo mostra um software/site real, mostrar a interface real dele (sem redesenhar em card fictício).
 8. **Ritmo vivo (Regra dos 2 segundos em motions):** nenhuma animação/motion fica congelada na tela por mais de `2.0s` (validar com `scripts/check_parado.py <mp4>`).
 9. **Conferência visual obrigatória:** antes do render final do MP4, gerar snapshots (`npx hyperframes snapshot --at ...`) nos momentos-chave e inspecionar visualmente o `contact-sheet.jpg`.
+10. **Decupagem auditada (sem erros de fala nem pausas mortas):** antes de rodar `apply_cuts.py`, passar `cuts.json` pelo `scripts/audit_cuts.py` — revisar cada repetição/gaguejo apontado e aparar qualquer silêncio residual ≥ `0.38s` (`--auto-trim-silences --max-silence 0.38 --pad 0.09`). Silêncio com ação na tela (esperar carregar ou digitar calado) também sai, salvo pedido explícito do usuário.

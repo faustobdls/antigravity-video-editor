@@ -16,8 +16,9 @@
 
 ## 3. Ritmo de Cortes (Decupagem)
 - **Aulas / Vídeos Longos (16:9):**
-  - Remover silêncios acima de `0.65s` mantendo margem natural de respiro (`pad: 0.11s`).
-  - Remover *false starts*, gaguejos, frases abortadas e regravações (manter sempre o último take limpo).
+  - Remover silêncios reais acima de `0.38s` mantendo ar natural de `~0.15s` entre falas (`--max-silence 0.38 --pad 0.09` via `scripts/audit_cuts.py`).
+  - Remover *false starts*, gaguejos, frases repetidas/abortadas e regravações (manter sempre o último take limpo) — auditado frase a frase + `scripts/audit_cuts.py`.
+  - Silêncio enquanto clica/digita/espera carregar também sai (o corte segue a fala).
   - Quando houver tela e câmera separadas (`screen.mp4` + `cam.mp4`), aplicar o **mesmo `cuts.json`** nos dois arquivos para sincronia exata.
 - **Vídeos Curtos (9:16 — Shorts / Reels / TikTok):**
   - Ritmo mais ágil: silêncios acima de `0.30s` removidos (`pad: 0.08s`).

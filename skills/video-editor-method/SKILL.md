@@ -41,20 +41,32 @@ Confirme com o usuário (se ainda não tiver sido informado):
 <PY> scripts/transcribe.py \
   --input "projects/<nome>/raw/<video_ou_screen>.mp4" \
   --output-dir "projects/<nome>/work" \
-  --model small \
+  --model medium \
   --language pt
 ```
-*(Use `--model medium` para máxima precisão em aulas técnicas.)*
+*(Use `--model medium` como padrão para precisão máxima em PT-BR; `--model small` apenas em máquinas mais lentas ou testes rápidos.)*
 
 ---
 
-### Etapa 2 — Decupagem Inteligente (Rough Cut)
-1. Leia `projects/<nome>/work/transcript_readable.md` e `transcript_raw.json` (timestamps palavra-por-palavra).
+### Etapa 2 — Decupagem Inteligente e Auditoria Obrigatória (Rough Cut)
+1. **Leia frase por frase** `projects/<nome>/work/transcript_readable.md` inteiro (nunca pule blocos) e consulte `transcript_raw.json` nas fronteiras de palavra.
 2. Remova:
-   - Silêncios acima de `0.65s` (16:9) ou `0.30s` (9:16), preservando respiro natural (`pad: 0.11s`)
-   - *False starts*, frases abortadas, gaguejos, interrupções e takes repetidos (mantenha sempre o último take bom)
+   - *False starts*, frases repetidas ou parecidas, recomeços, autocorreções, interrupções e takes repetidos (mantenha sempre o último take completo e limpo)
+   - Gaguejos e muletas isoladas (`ééé`, `hum`, `ahn`)
+   - Silêncio com ação na tela (clicar/digitar/esperar carregar calado): o corte segue a fala
 3. Salve `projects/<nome>/work/cuts.json` (lista `keep` + resumo `removed_notes`).
-4. Aplique o `cuts.json` via FFmpeg:
+4. **Gate obrigatório — Audite `cuts.json` ANTES de renderizar o corte:**
+   ```bash
+   <PY> scripts/audit_cuts.py \
+     --cuts "projects/<nome>/work/cuts.json" \
+     --transcript "projects/<nome>/work/transcript_raw.json" \
+     --max-silence 0.38 \
+     --pad 0.09 \
+     --auto-trim-silences
+   ```
+   - Revise **todos** os alertas de `[repeticao_frase]`, `[gaguejo]` e `[muleta]` reportados e limpe os que forem erro real em `cuts.json` antes de prosseguir!
+   - A flag `--auto-trim-silences` já corta automaticamente todos os silêncios residuais ≥ `0.38s` dentro dos trechos mantidos, garantindo ritmo dinâmico (~`0.15s` de ar entre falas).
+5. Aplique o `cuts.json` auditado via FFmpeg:
 ```bash
 <PY> scripts/apply_cuts.py \
   --input "projects/<nome>/raw/<screen>.mp4" \
@@ -62,7 +74,7 @@ Confirme com o usuário (se ainda não tiver sido informado):
   --transcript "projects/<nome>/work/transcript_raw.json" \
   --output-dir "projects/<nome>/work"
 ```
-5. **Se houver câmera separada (`cam.mp4`), aplique o MESMO `cuts.json` nela** (com `--no-normalize` e movendo a saída para `work/cam_cut.mp4`) para tela e câmera ficarem 100% sincronizadas!
+6. **Se houver câmera separada (`cam.mp4`), aplique o MESMO `cuts.json` nela** (com `--no-normalize` e movendo a saída para `work/cam_cut.mp4`) para tela e câmera ficarem 100% sincronizadas!
 
 #### Para extrair Cortes Verticais (`9:16`) de um Vídeo Longo:
 ```bash

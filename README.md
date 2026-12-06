@@ -122,6 +122,7 @@ Coloque seus brutos em `projects/aula-01/raw/` (`screen.mp4` + `cam.mp4` ou um �
 │   ├── setup.sh                       # Setup Mac/Linux (+ --with-extra-skills)
 │   ├── setup.ps1                      # Setup Windows PowerShell (+ -WithExtraSkills)
 │   ├── transcribe.py                  # Transcrição local word-level + silêncios
+│   ├── audit_cuts.py                  # Gate de decupagem: detecta repetições e apara silêncios >= 0.38s
 │   ├── apply_cuts.py                  # Cortes limpos + voz -14 LUFS + .srt sincronizado
 │   ├── reframe.py                     # Recorte 16:9 → 9:16 com legendas sincronizadas
 │   ├── inject_captions.py             # Injeta legendas dinâmicas no HyperFrames
