@@ -1,8 +1,8 @@
-# Antigravity Video Editor — Edite seus vídeos conversando com a IA
+# Antigravity Video Editor — Edite qualquer vídeo conversando com a IA
 
-Um pacote de skills e um método **100% local e gratuito** (Mac, Windows e Linux) para qualquer pessoa — mesmo sem saber editar — transformar gravações brutas em **aulas, vídeos de YouTube (`16:9`) e Reels/Shorts (`9:16`)** e **revisar tudo visualmente no HyperFrames**.
+Um pacote de skills e um método **100% local e gratuito** (Mac, Windows e Linux) pensado para iniciantes editarem **vídeos de YouTube, vlogs, gameplays, aulas, tutoriais, Reels/Shorts/TikTok e motion graphics** — e revisarem tudo visualmente pelo **HyperFrames**.
 
-Sem mensalidade, sem pagar API e sem precisar aprender ferramentas complicadas.
+Sem mensalidade, sem pagar API, com **visual neutro e limpo por padrão** (fácil de adaptar à sua identidade ou a qualquer referência) e sem precisar aprender ferramentas complicadas.
 
 ---
 
@@ -10,34 +10,34 @@ Sem mensalidade, sem pagar API e sem precisar aprender ferramentas complicadas.
 
 1. **Instale em 1 frase:** abra o Antigravity (ou Claude Code, Cursor, Codex) numa pasta e mande:
    > `Instale as skills e o ambiente deste repositório: https://github.com/guilhermelaz/antigravity-video-editor`
-2. **Jogue sua gravação na pasta `projects/meu-video/raw/`** *(dica: se gravar tela e câmera separadas no OBS ou no [OpenScreen](https://github.com/getopenscreen/openscreen), sua câmera vira uma bolinha circular dinâmica que abre em tela cheia na intro e no final!).*
-3. **Converse com a IA em português normal:** ela corta pausas e erros de fala, aplica zooms reais nos seus cliques, cria capítulos limpos e **abre a prévia no HyperFrames** para você assistir, pedir ajustes no chat e só depois exportar o MP4 pronto.
+2. **Coloque sua gravação na pasta `projects/meu-video/raw/`** *(se gravar tela/jogo e câmera em arquivos separados no OBS ou no [OpenScreen](https://github.com/getopenscreen/openscreen), a IA consegue alternar entre câmera em tela cheia e bolha circular automaticamente!).*
+3. **Converse com a IA em português normal:** ela corta pausas e erros de fala, cria motion graphics sob medida, aplica zooms reais, ajusta o som e **abre a prévia no HyperFrames** para você assistir, pedir ajustes no chat e só depois exportar o vídeo pronto.
+
+---
+
+## Para quais tipos de vídeo funciona?
+
+- **YouTube geral / Talking Head:** cortes dinâmicos, alternância suave de plano nos cortes, motion graphics explicativos (comparativos, gráficos, diagramas, tipografia cinética) e trilha com *ducking*.
+- **Vlogs & Lifestyle:** limpa tropeços sem cortar o clima/paisagens, trilha suave com som ambiente preservado e títulos limpos.
+- **Gameplays & Reações:** tira tempos mortos mantendo jogadas e reações, zooms rápidos na facecam e extração rápida dos melhores clipes para Shorts/Reels/TikTok.
+- **Aulas & Tutoriais de Tela:** câmera dinâmica (tela cheia na abertura/fechamento + bolha circular aberta na demonstração), capítulos curtos e zooms reais nos cliques importantes.
+- **Vídeos Curtos Verticais (`9:16`):** Reels, Shorts e TikTok do zero ou cortados automaticamente a partir de um vídeo longo, com legenda animada na tela.
+- **Motion Graphics sob medida:** comparativos, barras de dados, diagramas animados, 3D opcional e adaptação a qualquer vídeo de referência que você mandar.
 
 ---
 
 ## Exemplos do que falar no chat
 
-Depois de colocar o vídeo na pasta, basta conversar normalmente:
-
-- **Editar uma aula ou vídeo de YouTube:**
-  > *"Quero editar o vídeo que coloquei em `projects/aula-01/raw/`. Tira as pausas e erros de fala, coloca zooms nos cliques importantes, capítulos curtos e deixa a legenda só como arquivo pro YouTube."*
-- **Editar um vídeo curto vertical (Reels / Shorts / TikTok):**
-  > *"Edite `projects/short-01/raw/video.mp4` no formato vertical, ritmo rápido e legenda animada na tela."*
-- **Tirar cortes verticais de uma aula longa:**
-  > *"Escolhe os 3 melhores trechos dessa aula de 40 segundos e transforma em Reels/Shorts com legenda na tela."*
+- **Editar um vídeo de YouTube / Vlog / Gameplay:**
+  > *"Edite o vídeo em `projects/meu-video/raw/`. Tira as partes mortas e erros de fala, cria uns motions limpos nos pontos principais, coloca música de fundo baixinha e abre a prévia pra eu revisar."*
+- **Editar uma aula / tutorial (tela + câmera separadas):**
+  > *"Edite `projects/aula-01/raw/screen.mp4` e `cam.mp4`. Abre e fecha comigo em tela cheia, bolha circular durante a aula, zooms nos cliques importantes e legenda só como arquivo pro YouTube."*
+- **Editar no estilo da SUA referência:**
+  > *"Edite `projects/meu-video/raw/video.mp4` usando a cor verde-esmeralda de destaque (ou usando este vídeo/print aqui como referência de estilo)."*
+- **Tirar cortes verticais (`9:16`) de um vídeo longo:**
+  > *"Escolhe os 3 melhores trechos desse vídeo de 35 a 55 segundos e transforma em Reels/Shorts com legenda na tela."*
 - **Pedir ajustes depois de assistir à prévia no HyperFrames:**
-  > *"Tira o zoom em 01:40, troca o título do capítulo 2 para 'Criando o quadro' e abaixa um pouco a música."*
-
----
-
-## O que o método faz por você
-
-- **Corta silêncios, pausas e erros de fala** (frases repetidas, gaguejos e regravações) mantendo tela e câmera sincronizadas.
-- **Visual limpo de vídeo real (sem cara de "template de IA"):** câmera dinâmica em bolha circular aberta (mostrando cabeça + ombros), abertura e fechamento em tela cheia, capítulos curtos em corte seco e zooms reais nos botões/menus que você explica.
-- **Revisão visual no [HyperFrames](https://github.com/heygen-com/hyperframes):** você assiste na timeline antes de exportar o vídeo final e pode pedir ajustes no chat quantas vezes quiser.
-- **Legendas opcionais e áudio limpo:** voz nivelada no padrão do YouTube, música de fundo que abaixa sozinha quando você fala e legenda na tela ou arquivo pronto pro YouTube.
-
-> **Dica de gravador gratuito (Mac, Windows e Linux):** recomendamos o **[OpenScreen](https://github.com/getopenscreen/openscreen)** ou o **OBS Studio** gravando tela e câmera em arquivos separados.
+  > *"Tira o zoom em 01:40, troca o título do capítulo 2 para 'Como funciona' e abaixa um pouco a música."*
 
 ---
 
@@ -55,7 +55,7 @@ Depois de colocar o vídeo na pasta, basta conversar normalmente:
 >    - **macOS / Linux:** `chmod +x scripts/setup.sh && ./scripts/setup.sh --with-extra-skills`
 >    - **Windows (PowerShell):** `.\scripts\setup.ps1 -WithExtraSkills`
 > 4. **Validar silenciosamente** (`ffmpeg -version`, `npx --yes hyperframes --version`, e `import faster_whisper` no `.venv`).
-> 5. **Responder ao usuário em português simples:** *"Tudo instalado e pronto! Agora é só colocar o seu vídeo bruto na pasta `projects/meu-video/raw/` e me avisar aqui no chat qual vídeo vamos editar."*
+> 5. **Responder ao usuário em português simples:** *"Tudo instalado e pronto! Agora é só colocar o seu vídeo na pasta `projects/meu-video/raw/` e me dizer o que vamos editar (YouTube, vlog, gameplay, aula ou Reels/Shorts)."*
 
 ---
 
@@ -93,15 +93,17 @@ cd antigravity-video-editor
 
 | Skill | Repositório | Para que serve |
 | :--- | :--- | :--- |
-| **video-editor-method** | *(este repositório)* | Guia completo de edição local (FFmpeg + faster-whisper + HyperFrames) |
-| **claude-video (`/watch`)** | `bradautomates/claude-video` | Permite à IA assistir vídeos brutos/referências e revisar o render |
-| **cinematic-skills** | `AustinZ21/cinematic-skills` | Direção de câmera e parallax 3D em imagens estáticas |
+| **video-editor-method** | *(este repositório)* | Guia completo de edição geral + motion graphics (FFmpeg + faster-whisper + HyperFrames) |
+| **claude-video (`/watch`)** | `bradautomates/claude-video` | Permite à IA assistir vídeos brutos/gameplays/vlogs/referências e revisar o render |
+| **cinematic-skills** | `AustinZ21/cinematic-skills` | Direção de câmera cinematográfica e parallax 3D em imagens estáticas |
 | **rea-video** | `JuneYaooo/rea-video` | Engenharia reversa de vídeos de referência (`VIDEO.md`) |
 | **threejs-skills** | `CloudAI-X/threejs-skills` | Elementos e gráficos 3D dentro do HyperFrames |
 | **storyboard** | `matt-j-penny/storyboard` | Planeja motions em quadros estáticos revisáveis antes de animar |
 | **rough-cut** | `matt-j-penny/rough-cut` | Técnicas extras de corte para talking-head |
 
-> **Extra avançado opcional:** [RobustVideoMatting](https://github.com/PeterL1n/RobustVideoMatting) para remover fundo da câmera sem chroma key (requer GPU/PyTorch).
+> **Ferramentas extras opcionais:**
+> - **[OpenScreen](https://github.com/getopenscreen/openscreen):** gravador de tela gratuito e open-source (Mac, Windows, Linux).
+> - **[RobustVideoMatting](https://github.com/PeterL1n/RobustVideoMatting):** remoção de fundo da câmera sem chroma key (requer GPU/PyTorch).
 
 ### Estrutura do Repositório
 
@@ -110,7 +112,7 @@ cd antigravity-video-editor
 ├── LICENSE                            # Licença MIT
 ├── brand/
 │   ├── piso.md                        # Piso de qualidade anti-AI-slop
-│   └── channel-style.md               # Atmosferas neutras, ritmo, câmera e áudio
+│   └── channel-style.md               # Tema neutro padrão (Preto Cinema / Estúdio Claro / Carvão Quente)
 ├── scripts/
 │   ├── setup.sh / setup.ps1           # Instaladores Mac/Linux e Windows
 │   ├── transcribe.py                  # Transcrição local word-level + silêncios
@@ -120,8 +122,8 @@ cd antigravity-video-editor
 │   ├── inject_captions.py             # Legendas dinâmicas no HyperFrames
 │   └── check_parado.py                # Detector de trecho estático > 2s em motions
 ├── templates/
-│   ├── youtube-16x9/index.html        # Template horizontal v2
-│   └── shorts-9x16/index.html         # Template vertical
+│   ├── youtube-16x9/index.html        # Template horizontal neutro
+│   └── shorts-9x16/index.html         # Template vertical neutro
 ├── skills/video-editor-method/        # Pacote autocontido (npx skills add)
 ├── .agent/skills/video-editor-method/ # Descoberta automática no Antigravity
 └── projects/                          # Vídeos locais (ignorado no git)
