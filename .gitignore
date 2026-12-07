@@ -3,6 +3,13 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+work/
+*.srt
+transcript_*.json
+transcript_*.md
+captions_groups.json
+cuts_auto.json
+media_info.json
 
 # Projetos e arquivos pesados de mídia gerados localmente
 projects/*

@@ -1,73 +1,37 @@
-﻿# setup.ps1 — Instalador Windows (PowerShell) para Antigravity Video Editor v2
-# Uso:
-#   .\scripts\setup.ps1
-#   .\scripts\setup.ps1 -WithExtraSkills
-
 param(
     [switch]$WithExtraSkills
 )
 
 $ErrorActionPreference = "Stop"
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+Set-Location $root
+$env:HYPERFRAMES_NO_TELEMETRY = "1"
 
-Write-Host "=== Antigravity Video Editor v2 — Setup Windows (100% Local e Gratis) ===" -ForegroundColor Cyan
+if ($WithExtraSkills) {
+    throw "Skills externas devem ser revisadas e instaladas separadamente."
+}
 
-function Check-Command {
-    param([string]$Name, [string]$WingetId)
-    if (Get-Command $Name -ErrorAction SilentlyContinue) {
-        Write-Host "[OK] $Name encontrado" -ForegroundColor Green
-        return $true
-    } else {
-        Write-Host "[!] $Name nao encontrado." -ForegroundColor Yellow
-        if ($WingetId -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-            Write-Host "    Dica: instale com -> winget install -e --id $WingetId" -ForegroundColor DarkGray
-        }
-        return $false
+foreach ($name in @("ffmpeg", "ffprobe", "node", "npm", "uv")) {
+    if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
+        throw "Pré-requisito ausente: $name"
     }
 }
 
-$okFfmpeg = Check-Command "ffmpeg" "Gyan.FFmpeg"
-$okFfprobe = Check-Command "ffprobe" "Gyan.FFmpeg"
-$okNode = Check-Command "node" "OpenJS.NodeJS.LTS"
-$okNpx = Check-Command "npx" "OpenJS.NodeJS.LTS"
+Write-Host "Instalando dependências fixadas neste repositório..."
+uv venv --allow-existing --python 3.12 .venv
+if ($LASTEXITCODE -ne 0) { throw "Falha ao criar .venv" }
+.\.venv\Scripts\python.exe -c 'import sys; assert sys.version_info[:2] == (3, 12), "Python 3.12 necessario"'
+if ($LASTEXITCODE -ne 0) { throw "A .venv existente nao usa Python 3.12" }
+uv pip sync --python .venv\Scripts\python.exe --require-hashes --no-build requirements.lock
+if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar dependências Python" }
+npm audit --package-lock-only --audit-level=low
+if ($LASTEXITCODE -ne 0) { throw "A auditoria npm encontrou alertas" }
+npm ci --ignore-scripts --no-audit --no-fund
+if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar HyperFrames" }
 
-if (-not ($okFfmpeg -and $okFfprobe -and $okNode -and $okNpx)) {
-    Write-Host ""
-    Write-Host "Instale os pre-requisitos acima, reabra o terminal e rode .\scripts\setup.ps1 novamente." -ForegroundColor Red
-    exit 1
-}
-
-Write-Host ""
-if (Get-Command uv -ErrorAction SilentlyContinue) {
-    Write-Host "Configurando .venv com uv (Python 3.12 + faster-whisper)..." -ForegroundColor Cyan
-    uv venv --python 3.12 .venv
-    uv pip install --python .venv\Scripts\python.exe faster-whisper
-} elseif (Get-Command python -ErrorAction SilentlyContinue) {
-    Write-Host "Configurando .venv com python + pip..." -ForegroundColor Cyan
-    python -m venv .venv
-    .\.venv\Scripts\pip.exe install --upgrade pip faster-whisper
-} else {
-    Write-Host "[X] Nem 'uv' nem 'python' encontrados. Instale o uv com: winget install -e --id astral-sh.uv" -ForegroundColor Red
-    exit 1
-}
-
-Write-Host ""
-Write-Host "Verificando HyperFrames CLI..." -ForegroundColor Cyan
-npx --yes hyperframes --version
-
-if ($WithExtraSkills) {
-    Write-Host ""
-    Write-Host "Instalando skills complementares via npx skills add..." -ForegroundColor Cyan
-    npx --yes skills add bradautomates/claude-video -y
-    npx --yes skills add AustinZ21/cinematic-skills -y
-    npx --yes skills add JuneYaooo/rea-video -y
-    npx --yes skills add CloudAI-X/threejs-skills -y
-    npx --yes skills add matt-j-penny/storyboard -y
-    npx --yes skills add matt-j-penny/rough-cut -y
-} else {
-    Write-Host ""
-    Write-Host "Opcional — para instalar as skills complementares:" -ForegroundColor DarkGray
-    Write-Host "  .\scripts\setup.ps1 -WithExtraSkills" -ForegroundColor DarkGray
-}
-
-Write-Host ""
-Write-Host "Tudo pronto! Coloque seus brutos em projects\<nome>\raw\ e peca ao agente para editar." -ForegroundColor Green
+Write-Host "Validando ferramentas locais..."
+.\.venv\Scripts\python.exe -c 'import faster_whisper; print("faster-whisper OK")'
+if ($LASTEXITCODE -ne 0) { throw "Falha ao importar faster-whisper" }
+.\node_modules\.bin\hyperframes.cmd --version
+if ($LASTEXITCODE -ne 0) { throw "Falha ao iniciar HyperFrames" }
+Write-Host "Ambiente pronto. Skills complementares não foram instaladas."

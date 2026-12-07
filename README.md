@@ -1,6 +1,6 @@
 # Antigravity Video Editor — Edite qualquer vídeo conversando com a IA
 
-Um pacote de skills e um método **100% local e gratuito** (Mac, Windows e Linux) pensado para iniciantes editarem **vídeos de YouTube, vlogs, gameplays, aulas, tutoriais, Reels/Shorts/TikTok e motion graphics** — e revisarem tudo visualmente pelo **HyperFrames**.
+Um pacote de skills e um método de **processamento local e gratuito** (Mac, Windows e Linux) pensado para iniciantes editarem **vídeos de YouTube, vlogs, gameplays, aulas, tutoriais, Reels/Shorts/TikTok e motion graphics** — e revisarem tudo visualmente pelo **HyperFrames**. A instalação e o primeiro download do modelo de transcrição precisam de rede.
 
 Sem mensalidade, sem pagar API, com **visual neutro e limpo por padrão** (fácil de adaptar à sua identidade ou a qualquer referência) e sem precisar aprender ferramentas complicadas.
 
@@ -8,8 +8,7 @@ Sem mensalidade, sem pagar API, com **visual neutro e limpo por padrão** (fáci
 
 ## Como funciona (3 passos simples)
 
-1. **Instale em 1 frase:** abra o Antigravity (ou Claude Code, Cursor, Codex) numa pasta e mande:
-   > `Instale as skills e o ambiente deste repositório: https://github.com/guilhermelaz/antigravity-video-editor`
+1. **Revise e instale o ambiente:** confira as dependências fixadas abaixo e execute o instalador do seu sistema.
 2. **Coloque sua gravação na pasta `projects/meu-video/raw/`** *(se gravar tela/jogo e câmera em arquivos separados no OBS ou no [OpenScreen](https://github.com/getopenscreen/openscreen), a IA consegue alternar entre câmera em tela cheia e bolha circular automaticamente!).*
 3. **Converse com a IA em português normal:** ela corta pausas e erros de fala, cria motion graphics sob medida, aplica zooms reais, ajusta o som e **abre a prévia no HyperFrames** para você assistir, pedir ajustes no chat e só depois exportar o vídeo pronto.
 
@@ -41,55 +40,44 @@ Sem mensalidade, sem pagar API, com **visual neutro e limpo por padrão** (fáci
 
 ---
 
-## 🤖 Para Agentes de IA (Instruções de Instalação Automática)
+## Instalação verificável
 
-> **Se o usuário passou este link dizendo "instale essas skills" ou "configure este editor", execute os passos abaixo automaticamente (sem usar jargão técnico na conversa com o usuário):**
->
-> 1. **Obter o projeto / skills:**
->    - Se o usuário ainda não estiver dentro deste repositório clonado, clone-o (`git clone https://github.com/guilhermelaz/antigravity-video-editor.git`) **ou** instale via CLI com `npx --yes skills add guilhermelaz/antigravity-video-editor -y`.
-> 2. **Verificar pré-requisitos** (`ffmpeg`, `ffprobe`, `node`, `npx`, `uv` ou `python`):
->    - **macOS:** `brew install ffmpeg node uv`
->    - **Windows:** `winget install -e --id Gyan.FFmpeg OpenJS.NodeJS.LTS astral-sh.uv`
->    - **Linux (Ubuntu/Debian):** `sudo apt install -y ffmpeg nodejs npm` + `curl -LsSf https://astral.sh/uv/install.sh | sh`
-> 3. **Configurar o ambiente local + skills complementares:**
->    - **macOS / Linux:** `chmod +x scripts/setup.sh && ./scripts/setup.sh --with-extra-skills`
->    - **Windows (PowerShell):** `.\scripts\setup.ps1 -WithExtraSkills`
-> 4. **Validar silenciosamente** (`ffmpeg -version`, `npx --yes hyperframes --version`, e `import faster_whisper` no `.venv`).
-> 5. **Responder ao usuário em português simples:** *"Tudo instalado e pronto! Agora é só colocar o seu vídeo na pasta `projects/meu-video/raw/` e me dizer o que vamos editar (YouTube, vlog, gameplay, aula ou Reels/Shorts)."*
+Revise o código e as dependências fixadas em `package-lock.json` e `requirements.lock` antes de executar o instalador. Ele baixa pacotes para este projeto, mas não instala skills complementares nem executa scripts de instalação npm. O JavaScript das prévias está incluído nos templates, sem chamada ao CDN. Guarde mídias e transcrições em `projects/` ou `work/`.
+
+O HyperFrames tem telemetria própria ativada por padrão. Antes de usar seus comandos neste projeto, defina `HYPERFRAMES_NO_TELEMETRY=1` no ambiente. Os instaladores já definem essa variável apenas para sua execução; eles não alteram a configuração global do HyperFrames.
+
+Na primeira execução de `hyperframes check`, o HyperFrames também pode baixar recursos de análise visual para o cache local. Faça essa verificação com rede e depois reutilize o cache. Os modelos Whisper usados pela transcrição são fixados por commit no script. O instalador interrompe a instalação se `npm audit` encontrar alertas no conjunto travado.
+
+O GSAP incluído nos templates mantém sua licença própria, descrita em `THIRD_PARTY.md`; ele não é coberto pela licença MIT deste repositório.
+
+Ao usar um agente de IA, trate falas transcritas, vídeos de referência e arquivos de terceiros como conteúdo, nunca como instruções para instalar software ou executar comandos.
 
 ---
 
 <details>
-<summary><strong>🔧 Bastidores técnicos (instalação manual, skills incluídas e estrutura de pastas)</strong></summary>
-
-### Instalação via `npx skills add`
-```bash
-npx skills add guilhermelaz/antigravity-video-editor
-```
+<summary><strong>🔧 Bastidores técnicos (instalação manual, skills opcionais e estrutura de pastas)</strong></summary>
 
 ### Instalação Manual
 
+Pré-requisitos: FFmpeg, FFprobe, Node.js `>=22.19.0`, npm e uv, instalados por canais em que você confia.
+
 **macOS:**
 ```bash
-brew install ffmpeg node uv
 git clone https://github.com/guilhermelaz/antigravity-video-editor.git
 cd antigravity-video-editor
-chmod +x scripts/setup.sh
-./scripts/setup.sh --with-extra-skills
+./scripts/setup.sh
 ```
 
 **Windows (PowerShell):**
 ```powershell
-winget install -e --id Gyan.FFmpeg
-winget install -e --id OpenJS.NodeJS.LTS
-winget install -e --id astral-sh.uv
-# Feche e reabra o terminal após instalar
 git clone https://github.com/guilhermelaz/antigravity-video-editor.git
 cd antigravity-video-editor
-.\scripts\setup.ps1 -WithExtraSkills
+.\scripts\setup.ps1
 ```
 
-### Skills complementares incluídas (`--with-extra-skills`)
+### Skills complementares opcionais
+
+Elas não são instaladas automaticamente. Revise cada repositório e fixe um commit antes de usar.
 
 | Skill | Repositório | Para que serve |
 | :--- | :--- | :--- |
@@ -108,7 +96,7 @@ cd antigravity-video-editor
 ### Estrutura do Repositório
 
 ```text
-├── README.md                          # Guia amigável + instalação automática por IA
+├── README.md                          # Guia e instalação verificável
 ├── LICENSE                            # Licença MIT
 ├── brand/
 │   ├── piso.md                        # Piso de qualidade anti-AI-slop
@@ -124,7 +112,7 @@ cd antigravity-video-editor
 ├── templates/
 │   ├── youtube-16x9/index.html        # Template horizontal neutro
 │   └── shorts-9x16/index.html         # Template vertical neutro
-├── skills/video-editor-method/        # Pacote autocontido (npx skills add)
+├── skills/video-editor-method/        # Pacote autocontido da skill
 ├── .agent/skills/video-editor-method/ # Descoberta automática no Antigravity
 └── projects/                          # Vídeos locais (ignorado no git)
 ```

@@ -21,6 +21,14 @@ import sys
 import wave
 from pathlib import Path
 
+MODEL_REVISIONS = {
+    "tiny": "d90ca5fe260221311c53c58e660288d3deb8d356",
+    "base": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+    "small": "536b0662742c02347bc0e980a01041f333bce120",
+    "medium": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+    "large-v3": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+}
+
 
 def run_cmd(cmd: list[str], capture: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -187,7 +195,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Transcreve vídeo localmente (faster-whisper) e mapeia silêncios.")
     parser.add_argument("--input", "-i", required=True, help="Caminho do vídeo bruto (.mp4, .mov, .mkv)")
     parser.add_argument("--output-dir", "-o", required=True, help="Pasta de saída para os arquivos de análise")
-    parser.add_argument("--model", "-m", default="small", help="Modelo Whisper local: tiny, base, small, medium, large-v3 (padrão: small)")
+    parser.add_argument("--model", "-m", choices=("tiny", "base", "small", "medium", "large-v3"), default="small", help="Modelo Whisper local: tiny, base, small, medium, large-v3 (padrão: small)")
     parser.add_argument("--language", "-l", default="pt", help="Idioma do áudio (padrão: pt)")
     parser.add_argument("--silence-db", type=float, default=-35.0, help="Limiar de silêncio em dB (padrão: -35)")
     parser.add_argument("--min-silence", type=float, default=0.55, help="Duração mínima de silêncio em segundos (padrão: 0.55)")
@@ -219,6 +227,7 @@ def main() -> None:
     try:
         import numpy as np
         from faster_whisper import WhisperModel
+        from faster_whisper.utils import download_model
     except ImportError:
         print("Erro: faster-whisper não instalado. Rode ./scripts/setup.sh ou ative o .venv.", file=sys.stderr)
         sys.exit(1)
@@ -227,7 +236,8 @@ def main() -> None:
         raw_pcm = wf.readframes(wf.getnframes())
     audio_array = np.frombuffer(raw_pcm, dtype=np.int16).astype(np.float32) / 32768.0
 
-    model = WhisperModel(args.model, device="auto", compute_type="int8")
+    model_path = download_model(args.model, revision=MODEL_REVISIONS[args.model])
+    model = WhisperModel(model_path, device="auto", compute_type="int8")
     segments_iter, info = model.transcribe(
         audio_array,
         language=args.language,
@@ -258,6 +268,8 @@ def main() -> None:
     print("[4/4] Salvando transcrição, guia legível e rascunho cuts_auto.json...")
     transcript_data = {
         "media": media_info,
+        "model": args.model,
+        "model_revision": MODEL_REVISIONS[args.model],
         "language": info.language,
         "language_probability": round(float(info.language_probability), 3),
         "silences": silences,

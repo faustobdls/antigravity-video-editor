@@ -15,6 +15,7 @@ Saídas geradas em --output-dir:
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -154,7 +155,7 @@ def render_cuts_ffmpeg(
             "[araw]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
         )
     else:
-        filter_lines.append("[araw]acopy[aout]")
+        filter_lines.append("[araw]anull[aout]")
 
     filter_script = "\n".join(filter_lines)
 
@@ -163,10 +164,16 @@ def render_cuts_ffmpeg(
         script_path = Path(tf.name)
 
     try:
+        version_output = subprocess.run(
+            ["ffmpeg", "-version"], check=True, capture_output=True, text=True
+        ).stdout
+        match = re.search(r"ffmpeg version (\d+)\.(\d+)", version_output)
+        version = (int(match.group(1)), int(match.group(2))) if match else (0, 0)
+        filter_option = "-/filter_complex" if version >= (7, 1) else "-filter_complex_script"
         cmd = [
             "ffmpeg", "-y",
             "-i", str(input_path),
-            "-filter_complex_script", str(script_path),
+            filter_option, str(script_path),
             "-map", "[vout]",
             "-map", "[aout]",
             "-c:v", "libx264",
